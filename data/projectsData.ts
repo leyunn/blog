@@ -1,8 +1,9 @@
 const projectsData = [
   {
     title: 'LOHO Pickleball (2026)',
-    description: `A full-stack court reservation platform for a 2-branch pickleball venue, replacing manual LINE and paper booking.
-    Built with React, NestJS and Supabase PostgreSQL, serving ~2,000 bookings per month on infrastructure under US$20/month.`,
+    description: `A full-stack court reservation platform for a 2-branch pickleball venue, with real-time court availability, LINE login,
+    phone-first booking and owner dashboards. Built with React, NestJS and Supabase PostgreSQL.`,
+    imgSrc: '/static/images/project_loho.png',
     href: 'https://banqiao.loho-pickleball.com/en/',
   },
   {
