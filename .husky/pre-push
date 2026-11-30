@@ -1,0 +1,5 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+# Same command Vercel runs, so build failures are caught before they reach main.
+npm run build
