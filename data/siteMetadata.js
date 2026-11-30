@@ -8,7 +8,7 @@ const siteMetadata = {
   description: '',
   welcomeTitle: 'Hi, this is Leyun. ',
   welcomeDescription:
-    'I am a junior software engineer who is currently working at Yahoo Taiwan, I would be documenting my software development journey here. I hope you find something useful here.',
+    'AI codes better than most of us. So I keep asking: what do I bring that a prompt can\'t? My answer so far is understanding the problem before building, weighing risk against reward, and owning the trade-offs. Like every engineer right now, I\'m also learning the new craft: designing AI workflows and systems that get the most out of AI while staying reliable and safe. This blog is where I work that out.',
   language: 'en-us',
   theme: 'light', // system, dark or light
   siteUrl: 'https://tailwind-nextjs-starter-blog.vercel.app',
@@ -16,7 +16,7 @@ const siteMetadata = {
   siteLogo: '/static/images/logo.png',
   image: '/static/images/avatar.png',
   socialBanner: '/static/images/twitter-card.png',
-  email: 'leyunswiss@gmail.com',
+  email: 'leyun.fu@mail.utoronto.ca',
   github: 'https://github.com/leyunn',
   youtube: 'https://www.youtube.com/channel/UC6xBgqumITwpfyHv8dUaLSQ',
   linkedin: 'https://www.linkedin.com/in/leyun-fu-153483190',
