@@ -1,0 +1,60 @@
+---
+title: "Don't Treat Your AI Agent Like a Junior Engineer"
+date: '2026-11-30'
+lastmod: '2026-11-30'
+tags: ['AI', 'agents', 'Claude']
+draft: false
+summary: 'The junior engineer metaphor makes you underuse AI agents and overtrust them at the same time. What I learned from how large companies actually run agents, and how it changed the way I use Claude.'
+authors: ['default']
+---
+
+When I started learning to work with AI agents, the same advice was everywhere: treat it like a junior engineer. Imagine you're a manager with your own junior developer. Give it a task, review its work, give it feedback.
+
+I followed it, but I was never fully convinced.
+
+Then I went to a few networking events and listened to engineers at large companies talk about how agents fit into their work. They weren't using agents as a new junior. They were building new ways of working: agents doing things no junior could do, inside checks no junior would need.
+
+At the same events, I also heard the opposite story: companies outside tech cutting junior roles and asking AI to do the junior work instead. Same metaphor, taken literally.
+
+After that, I read how a few companies ship agents to production. What I took away is this: the junior metaphor makes you **underuse** agents and **overtrust** them at the same time.
+
+## Underuse: you don't clone a junior
+
+Anthropic's [multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) doesn't split work the way a human team does. A lead agent makes a plan, then starts several subagents. Each one gets its own clean context, explores one direction in parallel, and returns only a short summary.
+
+You would never hire ten juniors for one question and throw them away an hour later. With agents, that's the normal move. On Anthropic's internal research eval, this setup beat a single agent by 90.2%. The cost was real too: about 15 times the tokens of a normal chat.
+
+The junior metaphor hides this option. You think of one assistant, growing over time. The real advantage is that you can have many, each starting fresh.
+
+## Overtrust: a junior tells you when they're stuck
+
+A junior who can't reach a database will usually say so. An agent often won't.
+
+AWS [ran a chaos experiment](https://aws.amazon.com/blogs/architecture/resilience-testing-your-agents-on-amazon-bedrock-agentcore/) on an agent: they cancelled its tool calls or corrupted the results. Without explicit instructions on how to handle failure, the agent answered from its training data anyway, presenting the made-up answer as fact. With corrupted data, fourteen of fifteen runs gave a confident answer with no mention that anything was wrong. Meanwhile, every error metric read zero and every request returned HTTP 200.
+
+They call this silent failure. A normal service fails loudly. An agent stays up and serves a wrong answer with confidence.
+
+Their fix isn't a better prompt. They check the tool's output against a contract before the model sees it, so bad data fails loudly and triggers an alarm.
+
+If you treat the agent like a junior, you expect it to raise its hand. It won't.
+
+## Redesign the role, not the trust
+
+Salesforce [built ROAM](https://engineering.salesforce.com/how-an-ai-agent-cut-production-change-reviews-from-24-hours-to-12-seconds/), an agent that helps review production changes. Reviews used to take about a day. With ROAM, the median is 12 seconds.
+
+But the LLM never decides whether a change is approved. Deterministic code checks the gates: tests passed, the right people signed off. The model only reads the scattered evidence and explains the result. If a gate can't be verified, the review goes to a human. In their words, the gate decides, and the LLM narrates.
+
+A junior reviewer would slowly earn the right to approve. ROAM's model never does, and it doesn't need to. It was given the part of the job it's good at, and nothing else.
+
+That's the shift for me. The useful question isn't "how much can I trust the agent yet?" It's "which part of this job should the agent own?"
+
+## How I use Claude now
+
+I've changed how I work with Claude:
+
+- **Checks decide when work is done, not Claude.** For this blog, a full build has to pass locally before anything is pushed. Hooks run checks automatically after edits, so nothing depends on Claude remembering.
+- **Rules go into files, not feedback.** Claude doesn't remember my corrections in the next session. So instead of teaching it again, I write the rule down where every session reads it. The system learns, not the agent.
+- **Split work by context.** I use subagents to explore different directions in parallel and bring back summaries. For reviews, I use a fresh context, not the one that wrote the code.
+- **Ask what it couldn't check.** I ask Claude to list what it didn't verify, and I check the sources behind any number it gives me. My first draft of this post said the multi-agent system used 15 times the tokens of a single agent. The source says a normal chat. It sounded precise, and it was wrong.
+
+The junior metaphor isn't useless. It's a fine way to start. But it describes a person, and an agent is not one. Once I stopped trying to manage it like a junior, I could use it for more, and trust it less, both at the same time.
