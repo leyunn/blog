@@ -8,7 +8,7 @@ const siteMetadata = {
   description: '',
   welcomeTitle: 'Hi, this is Leyun. ',
   welcomeDescription:
-    'AI codes better than most of us. So I keep asking: what do I bring that a prompt can\'t? My answer so far is understanding the problem before building, weighing risk against reward, and owning the trade-offs. Like every engineer right now, I\'m also learning the new craft: designing AI workflows and systems that get the most out of AI while staying reliable and safe. This blog is where I work that out.',
+    "AI codes better than most of us. So I keep asking: what do I bring that a prompt can't?\n\nMy answer so far is understanding the problem before building, weighing risk against reward, and owning the trade-offs.\n\nLike every engineer right now, I'm also learning the new craft: designing AI workflows and systems that get the most out of AI while staying reliable and safe.\n\nThis blog is where I work that out.",
   language: 'en-us',
   theme: 'light', // system, dark or light
   siteUrl: 'https://tailwind-nextjs-starter-blog.vercel.app',
