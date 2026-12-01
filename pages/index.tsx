@@ -27,8 +27,10 @@ export default function Home({ posts }: InferGetStaticPropsType<typeof getStatic
           <h1 className="text-3xl font-extrabold leading-12 tracking-tight text-gray-900 dark:text-gray-100 sm:text-3xl md:text-4xl md:leading-14">
             {siteMetadata.welcomeTitle}
           </h1>
-          <div className="whitespace-pre-line text-lg leading-7 text-gray-500 dark:text-gray-400 sm:text-lg md:text-xl md:leading-8">
-            {siteMetadata.welcomeDescription}
+          <div className="space-y-2 text-lg leading-7 text-gray-500 dark:text-gray-400 sm:text-lg md:text-xl md:leading-8">
+            {siteMetadata.welcomeDescription.split('\n\n').map((p) => (
+              <p key={p}>{p}</p>
+            ))}
           </div>
         </div>
         <ul className="divide-y divide-gray-200 dark:divide-gray-700">
