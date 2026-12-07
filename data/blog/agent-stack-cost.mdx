@@ -14,7 +14,7 @@ That made me wonder: do decisions have a cost too? If I made them for the agent 
 
 ## Building the same app with more or less decided up front
 
-I had an AI agent build the same small app many times: a book lending API in Rust. Every run used the same model, started in a fresh Claude Code session, and had to pass its tests. Then I compared the tokens and dollars each run used.
+I had an AI agent build the same small app many times: a book lending API in Rust. Every run used the same model, started in a fresh Claude Code session, and had to pass its tests. Then I compared the tokens and dollars each run used, measured with [ccusage](https://github.com/ccusage/ccusage).
 
 Between runs, I changed only one thing: **how much I decided for the agent before it started.** In the baseline, the agent decided everything. The other prompts either named a stack I picked, or handed back choices the agent had made in an earlier run. Each prompt ran three times.
 
@@ -39,6 +39,19 @@ To understand these numbers, I read through the logs of every run. Most of the a
 
 An agent doesn't answer once. It calls the model, takes one action like writing files or running the build, reads the result, and calls the model again. Each turn re-sends everything from that run so far. The logs call this Cache Read, and it made up most of every run's tokens. **More turns, more tokens.**
 
+But not every token costs the same. The logs split them into four kinds, each with its own [price](https://platform.claude.com/docs/en/about-claude/pricing) (per million tokens):
+
+| Kind        | What it is                          | Price |
+| ----------- | ----------------------------------- | ----: |
+| Output      | What the agent writes               |   $10 |
+| Cache write | New content it reads the first time |    $4 |
+| Input       | Input that skips the cache          |    $2 |
+| Cache read  | Re-reading what it has already seen | $0.10 |
+
+The most expensive kind costs 100 times the cheapest. Across all runs, Cache Read was 58% to 86% of the tokens but only 2% to 10% of the cost. Output was just 4% to 13% of the tokens, yet about half the cost.
+
+So tokens and dollars don't move together. A run with older versions used 162,000 tokens and cost $0.34. A baseline run used 293,000 tokens and cost $0.25. The first barely needed fixing, so it re-read little, but it wrote 60% more. **The bill follows how much the agent writes, not how much it re-reads.**
+
 ### Naming a stack can cost more or less, depending on the stack
 
 My stack cost 36% more. The agent's own stack from an earlier run used about a third fewer tokens.
@@ -49,19 +62,15 @@ The runs with my stack took 7 to 9 turns, against 3 to 6 for the baseline, mostl
 
 If every decision cost money, handing over all 13 earlier choices should have been the cheapest prompt. It saved less than handing over just the stack.
 
-Most of those 13 choices were small. Should returning someone else's loan give a 404 or a 403? The agent settles these in its head while writing, without an extra turn. Naming a stack didn't even lower the count: runs with my stack logged 20 to 21 decisions, against 13 to 15 for the baseline. Knowing which libraries to use still left the agent working out how to use them.
+Most of those choices were small, like whether returning someone else's loan should give a 404 or a 403. The agent never needed an extra turn for these, so settling them in advance saved little. And naming a stack didn't remove decisions: runs with my stack logged 20 to 21, against 13 to 15 for the baseline. Knowing which libraries to use still left the agent working out how to use them.
 
-**I also think deciding for the agent restricts it.** Every rule in the prompt is one more thing to follow and check. A Rails convention is different: it's built into the framework, so there's nothing to follow. That's why my test can't fully stand in for real conventions.
+**I also think deciding for the agent restricts it in some way.** Every rule in the prompt is one more thing to follow and check. A Rails convention is different: it's built into the framework, so there's nothing to follow. That's why my test can't fully stand in for real conventions.
 
-### Tokens and dollars don't move together
+## The cost is in what the agent writes
 
-This one surprised me most. I had assumed a token is a token. But the runs with older versions used the fewest tokens and still cost a third more.
+Putting it together, the bill tracked how much the agent wrote. A decision it can predict, like 404 versus 403, is nearly free. A decision it can't predict, like whether a library version will compile, has to be tried, and every failed try means reading an error and rewriting code. Extra turns cost money only because of that rewriting. **So deciding for the agent helps when it removes guesswork, like a familiar stack with versions that build, and hurts when it adds some.**
 
-**It turns out re-reading earlier context is far cheaper than writing new code.** Those runs barely needed fixing, so they re-read little, but they wrote the most code: eight files, JWT handling, extra tests. The bill followed how much the agent wrote.
-
-## Decisions cost money when they cost the agent a turn
-
-Putting it together, an agent takes a new turn whenever it has to act and check the result. A decision it can predict, like 404 versus 403, needs no check and is nearly free. A decision it can't predict, like whether a library version will compile, has to be tried, and every failed try is another turn. **So deciding for the agent helps when it removes guesswork, like a familiar stack with versions that build, and hurts when it adds some.**
+This may not hold for other tasks. Writing was the bottleneck here because the project was small: the agent read a few short files, and each run lasted only a few turns. In a large codebase, it might read far more than it writes, and reading or re-reading could become the main cost. **To cut an agent's cost, first find out where the money goes for that task.**
 
 ## A rough experiment, and a starting point
 
