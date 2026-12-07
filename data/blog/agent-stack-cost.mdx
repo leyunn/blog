@@ -1,0 +1,70 @@
+---
+title: 'I Told My AI Agent Which Stack to Use. It Cost More.'
+date: '2026-12-07'
+lastmod: '2026-12-07'
+tags: ['AI', 'agents', 'Claude', 'Rust']
+draft: false
+summary: 'I tested whether making decisions for an AI agent makes it cheaper. Only some decisions cost money: the ones it has to try out.'
+authors: ['default']
+---
+
+I had always thought of AI cost as input and output tokens: what you send and what comes back. Then I read [an article](https://explainthis.substack.com/p/explainthis-92-ai) about choosing frameworks when AI agents write the code. It said **Rails' conventions still help agents, because they leave fewer decisions to make.**
+
+That made me wonder: do decisions have a cost too? If I made them for the agent in advance, would it get cheaper? I couldn't find data on this, so I tested it.
+
+## Building the same app with more or less decided up front
+
+I had an AI agent build the same small app many times: a book lending API in Rust. Every run used the same model, started in a fresh Claude Code session, and had to pass its tests. Then I compared the tokens and dollars each run used.
+
+Between runs, I changed only one thing: **how much I decided for the agent before it started.** In the baseline, the agent decided everything. The other prompts either named a stack I picked, or handed back choices the agent had made in an earlier run. Each prompt ran three times.
+
+My guess was that the more I decided up front, the cheaper the run would be.
+
+## The results didn't match my guess
+
+Compared with letting the agent decide everything:
+
+| What the prompt decided for the agent                 | Tokens | Cost |
+| ----------------------------------------------------- | -----: | ---: |
+| A stack I picked (the agent used the newest versions) |  +165% | +36% |
+| The same stack, with older versions                   |   −42% | +32% |
+| The stack the agent picked in an earlier run          |   −34% |  −4% |
+| Every choice the agent made in an earlier run (13)    |   −16% |  +8% |
+
+_Median change. Each run cost around $0.22 to $0.34._
+
+To understand these numbers, I read through the logs of every run. Most of the answer came down to one thing: turns.
+
+### Tokens grow with every turn
+
+An agent doesn't answer once. It calls the model, takes one action like writing files or running the build, reads the result, and calls the model again. Each turn re-sends everything from that run so far. The logs call this Cache Read, and it made up most of every run's tokens. **More turns, more tokens.**
+
+### Naming a stack can cost more or less, depending on the stack
+
+My stack cost 36% more. The agent's own stack from an earlier run used about a third fewer tokens.
+
+The runs with my stack took 7 to 9 turns, against 3 to 6 for the baseline, mostly fixing. All three hit the same compile error: the newest JWT library had changed one function, and the agent kept writing it the old way. The baseline runs lost turns more quietly, adding and removing libraries. With its own stack named, the agent skipped all of that.
+
+### Deciding more for the agent didn't save more
+
+If every decision cost money, handing over all 13 earlier choices should have been the cheapest prompt. It saved less than handing over just the stack.
+
+Most of those 13 choices were small. Should returning someone else's loan give a 404 or a 403? The agent settles these in its head while writing, without an extra turn. Naming a stack didn't even lower the count: runs with my stack logged 20 to 21 decisions, against 13 to 15 for the baseline. Knowing which libraries to use still left the agent working out how to use them.
+
+**I also think deciding for the agent restricts it.** Every rule in the prompt is one more thing to follow and check. A Rails convention is different: it's built into the framework, so there's nothing to follow. That's why my test can't fully stand in for real conventions.
+
+### Tokens and dollars don't move together
+
+This one surprised me most. I had assumed a token is a token. But the runs with older versions used the fewest tokens and still cost a third more.
+
+**It turns out re-reading earlier context is far cheaper than writing new code.** Those runs barely needed fixing, so they re-read little, but they wrote the most code: eight files, JWT handling, extra tests. The bill followed how much the agent wrote.
+
+## Decisions cost money when they cost the agent a turn
+
+Putting it together, an agent takes a new turn whenever it has to act and check the result. A decision it can predict, like 404 versus 403, needs no check and is nearly free. A decision it can't predict, like whether a library version will compile, has to be tried, and every failed try is another turn. **So deciding for the agent helps when it removes guesswork, like a familiar stack with versions that build, and hurts when it adds some.**
+
+## A rough experiment, and a starting point
+
+This was a very rough experiment: one small task, one model, three runs per prompt. Things I didn't control could have mattered too, like which earlier run I copied choices from, or the agent writing its own tests. It can't fully answer my question.
+
+But it gave me a much better picture of how decisions turn into cost, and showed me how little I knew about where the money goes. More and more of my work as an engineer runs through agents, and I think that will become the norm for engineering. When it does, cost could become a bottleneck, and it already seems to be heading that way. So I'd rather understand how that cost is made now than guess at it later.
