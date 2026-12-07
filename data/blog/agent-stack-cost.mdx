@@ -31,7 +31,7 @@ Compared with letting the agent decide everything:
 | The stack the agent picked in an earlier run          |   −34% |  −4% |
 | Every choice the agent made in an earlier run (13)    |   −16% |  +8% |
 
-_Median change. Each run cost around $0.22 to $0.34._
+_Median change. Each run cost around \$0.22 to \$0.34._
 
 To understand these numbers, I read through the logs of every run. Most of the answer came down to one thing: turns.
 
@@ -50,7 +50,7 @@ But not every token costs the same. The logs split them into four kinds, each wi
 
 The most expensive kind costs 100 times the cheapest. Across all runs, Cache Read was 58% to 86% of the tokens but only 2% to 10% of the cost. Output was just 4% to 13% of the tokens, yet about half the cost.
 
-So tokens and dollars don't move together. A run with older versions used 162,000 tokens and cost $0.34. A baseline run used 293,000 tokens and cost $0.25. The first barely needed fixing, so it re-read little, but it wrote 60% more. **The bill follows how much the agent writes, not how much it re-reads.**
+So tokens and dollars don't move together. A run with older versions used 162,000 tokens and cost \$0.34. A baseline run used 293,000 tokens and cost \$0.25. The first barely needed fixing, so it re-read little, but it wrote 60% more. **The bill follows how much the agent writes, not how much it re-reads.**
 
 ### Naming a stack can cost more or less, depending on the stack
 
