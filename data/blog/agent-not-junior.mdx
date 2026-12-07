@@ -1,7 +1,7 @@
 ---
 title: "Don't Treat Your AI Agent Like a Junior Engineer"
 date: '2026-11-30'
-lastmod: '2026-12-01'
+lastmod: '2026-12-07'
 tags: ['AI', 'agents', 'Claude']
 draft: false
 summary: 'The junior engineer metaphor makes you underuse AI agents and overtrust them at the same time. What I learned from how large companies actually run agents, and how it changed the way I use Claude.'
@@ -48,12 +48,12 @@ A junior reviewer would slowly earn the right to approve. ROAM's model never doe
 
 That's the shift for me. The useful question isn't "how much can I trust the agent yet?" It's "which part of this job should the agent own?"
 
-## How I use Claude now
+## What I'm taking away
 
-These posts changed how I work with Claude.
+We're still early in figuring out how to work with agents. The junior engineer metaphor is just the first idea we reached for, and it's easy to let it set the limits.
 
-In LOHO, my side project, Claude can't commit until the checks pass, and a hook enforces it. Types must compile, unit and end-to-end tests must pass, and UI changes get checked in a real browser. Before a merge, a code review runs on the diff. Claude doesn't decide when the work is done. The checks do.
+So I've started working with it in ways I never would with a junior. In LOHO, my side project, Claude can't commit until types compile, tests pass, and UI changes are checked in a real browser. A hook enforces it. Claude doesn't decide when the work is done. The checks do.
 
-Subagents are the part I'm still figuring out. They clearly have potential, but I'm still finding the cases where they pay off.
+Subagents are next. They clearly have potential, but I'm still finding where they fit.
 
-We're early in learning how to work with agents. If you treat an agent like a junior, you'll never see what else it can do. So stop managing it like a junior, and start building around it like a system.
+If you treat an agent like a junior, you'll never see what else it can do. So stop managing it like a junior, and start building around it like a system.
